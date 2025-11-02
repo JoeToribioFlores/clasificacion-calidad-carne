@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Clasificación de Calidad de Carne</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script>
+        // === FUNCIONALIDAD DRAG & DROP ===
+        document.addEventListener("DOMContentLoaded", () => {
+            const dropArea = document.getElementById("drop-area");
+            const fileInput = document.getElementById("file-input");
+            const fileLabel = document.getElementById("file-label");
+
+            // Previene comportamiento por defecto
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, (e) => e.preventDefault(), false);
+                dropArea.addEventListener(eventName, (e) => e.stopPropagation(), false);
+            });
+
+            // Visual feedback
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.add('highlight'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, () => dropArea.classList.remove('highlight'), false);
+            });
+
+            // Cuando se suelta un archivo
+            dropArea.addEventListener('drop', (e) => {
+                const file = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                fileLabel.textContent = `Archivo seleccionado: ${file.name}`;
+            });
+
+            // Cuando se selecciona manualmente un archivo
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    fileLabel.textContent = `Archivo seleccionado: ${file.name}`;
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Clasificación de Calidad de Carne 🥩</h1>
+        <p class="subtitle">Sube una imagen o arrástrala al recuadro para analizar su estado.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div id="drop-area">
+                <p>Arrastra la imagen aquí</p>
+                <p>o</p>
+                <input type="file" id="file-input" name="file" accept="image/*" required hidden>
+                <label for="file-input" class="upload-btn">Seleccionar archivo</label>
+                <p id="file-label" class="file-label">Ningún archivo seleccionado</p>
+            </div>
+            <button type="submit" class="analyze-btn">🔍 Analizar Imagen</button>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            <h2>Resultado del análisis:</h2>
+            <p class="prediction">{{ result }}</p>
+            <img src="{{ img_path }}" alt="Imagen analizada">
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
